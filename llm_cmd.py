@@ -1,6 +1,7 @@
 import click
 import llm
 import subprocess
+import sys
 from prompt_toolkit import PromptSession
 from prompt_toolkit.lexers import PygmentsLexer
 from prompt_toolkit.patch_stdout import patch_stdout
@@ -25,6 +26,10 @@ def register_commands(cli):
         """Generate and execute commands in your shell"""
         from llm.cli import get_default_model
         prompt = " ".join(args)
+        if not sys.stdin.isatty():
+            piped = sys.stdin.read()
+            if piped:
+                prompt += "\n\nInput from stdin:\n" + piped
         model_id = model or get_default_model()
         model_obj = llm.get_model(model_id)
         if model_obj.needs_key:
